@@ -108,6 +108,6 @@ Writes can be batched using `fsync-threshold` and/or `fsync-interval`, or by exp
 
 ### license
 
-Copyright © 2015 Factual Inc
+Copyright &copy; 2015-2026 Factual Inc, additional contributions &copy; 2025-2026 Sean Corfield.
 
 Distributed under the Eclipse Public License 1.0
