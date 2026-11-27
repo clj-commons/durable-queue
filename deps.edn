@@ -5,12 +5,7 @@
         org.clj-commons/byte-streams {:mvn/version "0.3.4"}}
 
  :aliases
- {;; for help: clojure -T:deps:build help/doc
-  :build {:deps {io.github.clojure/tools.build {:mvn/version "0.10.14"}
-                 slipset/deps-deploy {:mvn/version "0.2.5"}}
-          :ns-default build}
-
-  ;; versions to test against:
+ {;; versions to test against:
   :1.10 {:override-deps {org.clojure/clojure {:mvn/version "1.10.3"}}}
   :1.11 {:override-deps {org.clojure/clojure {:mvn/version "1.11.4"}}}
   :1.12 {:override-deps {org.clojure/clojure {:mvn/version "1.12.7"}}}
@@ -25,4 +20,5 @@
   :jdk11 {}
   :jdk17 {}
   :jdk21 {}
-  :jdk25 {:jvm-opts ["--enable-native-access=ALL-UNNAMED"]}}}
+  :jdk25 {:jvm-opts ["--enable-native-access=ALL-UNNAMED"]}
+  :neil {:project {:version "0.2.0"}}}}

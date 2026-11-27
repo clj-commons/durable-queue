@@ -1,54 +1,26 @@
 ;; all tasks that run tests can also accept:
-;;   all       - run tests against all supported Clojure versions
-;;   bench     - run only benchmarks
-;;   stress    - run only stress tests
-;;   1.10/1.11/1.12 - run only against the specified Clojure version (defaults to 1.10)
-;;   jdk11/jdk17/jdk21/jdk25 - indicate which JDK you are using (defaults to jdk25)
-{:tasks
- {:requires [[clojure.string :as str]]
+;;   --all-versions - run tests against all supported Clojure versions
+;;   --bench        - run only benchmarks
+;;   --stress       - run only stress tests
+;;   --clj <nn>     - indicate which Clojure version to test (defaults to 1.10)
+;;   --jdk <nn>     - indicate which JDK you are using (defaults to jdk25)
+
+{:paths ["."]
+ :deps {io.github.babashka/deps-deploy {:mvn/version "0.0.1"}}
+ :tasks
+ {:requires [build]
 
   test {:doc "Run the test suite."
-        :task
-        (let [all?     (some #{"all"} *command-line-args*) ; test all clojure versions?
-              bench?   (some #{"bench"} *command-line-args*)
-              stress?  (some #{"stress"} *command-line-args*)
-              versions (or (seq (filter (fn [v] (str/starts-with? v "1."))
-                                        *command-line-args*))
-                           ["1.10"])
-              base-jdk (first (filter (fn [v] (str/starts-with? v "jdk"))
-                                      *command-line-args*))
-              jdk      (or base-jdk
-                           ;; sean's local default:
-                           "jdk25")
-              test-selectors
-              (cond bench?  ["-i" ":benchmark"]
-                    stress? ["-i" ":stress"]
-                    :else   ["-e" ":benchmark"
-                             "-e" ":stress"])]
-          (doseq [v (if all? ["1.10" "1.11" "1.12" "1.13"] versions)]
-            (println "\nTesting Clojure" v)
-            (apply shell "clojure"
-                   (str "-M"
-                        (str ":" v)
-                        ":test:runner"
-                        ;; add jdk-specific alias if provided
-                        ":" jdk)
-                   test-selectors)))}
+        :exec-fn build/run-tests}
 
   test:all {:doc "Run the test suite for all Clojure versions."
-            :task (binding [*command-line-args* (conj *command-line-args* "all")]
-                    (run 'test))}
-
-  -snapshot {:doc "Return snapshot options, if requested."
-             :task (->> (if (some #{"snapshot"} *command-line-args*)
-                          [:snapshot true]
-                          [])
-                        (map str))}
+            :exec-fn build/run-tests
+            :exec-args {:all-versions true}}
 
   ci {:doc "Run the CI pipeline of tests and build the JAR."
       :depends [test:all]
-      :task (apply shell "clojure -T:build jar" (run '-snapshot))}
+      :exec-fn build/jar}
 
   ci:deploy {:doc "Deploy the JAR we just built to Clojars."
              :depends [ci]
-             :task (apply shell "clojure -T:build deploy" (run '-snapshot))}}}
+             :exec-fn build/deploy}}}
