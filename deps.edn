@@ -21,4 +21,4 @@
   :jdk17 {}
   :jdk21 {}
   :jdk25 {:jvm-opts ["--enable-native-access=ALL-UNNAMED"]}
-  :neil {:project {:version "0.2.0"}}}}
+  :neil {:project {:version "0.2.7"}}}}
