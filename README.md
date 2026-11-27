@@ -15,6 +15,8 @@ repository.
 
 > Note: every commit to the **master** branch runs CI (GitHub Actions) and successful runs push a MAJOR.MINOR.(RELEASES+1)-SNAPSHOT build to Clojars so the very latest version of `durable-queue` is always available either via that [snapshot on Clojars](https://clojars.org/org.clj-commons/durable-queue) or via a git dependency on the latest SHA.
 
+> [My AI Usage Statement](https://corfield.org/blog/2026/08/02/ai/)
+
 ### usage
 
 ```clj
