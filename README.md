@@ -62,12 +62,20 @@ To get a description of the current state of the queue, we can use `stats`, whic
 
 ```clj
 > (dq/stats q)
-{:enqueued 2,
- :retried 0,
- :completed 1,
- :in-progress 1,
- :num-slabs 1,
- :num-active-slabs 1}
+{"test" 
+ {:num-slabs 1,
+  :num-active-slabs 0, 
+  :enqueued 2, 
+  :retried 0, 
+  :completed 0, 
+  :in-progress 0},
+ "foo"
+ {:num-slabs 1,
+  :num-active-slabs 1, 
+  :enqueued 2, 
+  :retried 0, 
+  :completed 1, 
+  :in-progress 1}}
 ```
 
 | field | description |
