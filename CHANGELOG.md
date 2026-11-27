@@ -2,6 +2,7 @@
 
 v0.3.8 in progress
 * Address [#32](https://github.com/clj-commons/durable-queue/issues/32) by modernizing the Babashka/build setup, and switching to MAJOR.MINOR.RELEASES going forward.
+* Address [#12](https://github.com/clj-commons/durable-queue/issues/12) by tracking in-progress instead of computing it.
 * Update dev/test deps.
 
 v0.2.0 -- 2025-11-02

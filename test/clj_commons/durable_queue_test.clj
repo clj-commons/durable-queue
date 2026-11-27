@@ -2,7 +2,7 @@
   (:require
    [clj-commons.durable-queue :as dq]
    [clojure.java.io :as io]
-   [clojure.test :refer [deftest is]]
+   [clojure.test :refer [deftest is testing]]
    [criterium.core :as c]))
 
 (defn clear-tmp-directory []
@@ -130,3 +130,87 @@
         (dq/complete! t))))
 
   (clear-tmp-directory))
+
+;; Issue 12: In-progress statistics tests
+
+(deftest test-in-progress-starts-at-zero
+  (testing "In-progress counter starts at 0 when first item taken"
+    (clear-tmp-directory)
+    (let [q (dq/queues "/tmp")]
+      (dq/put! q :test "item1")
+      (let [stats-before-take (get (dq/stats q) "test")]
+        (is (= 1 (:enqueued stats-before-take)))
+        (is (zero? (:in-progress stats-before-take))))
+      (let [_ (dq/take! q :test)
+            stats-after-take (get (dq/stats q) "test")]
+        (is (= 1 (:in-progress stats-after-take)))))))
+
+(deftest test-in-progress-increments-on-take
+  (testing "In-progress increments when items are taken from queue"
+    (clear-tmp-directory)
+    (let [q (dq/queues "/tmp")]
+      (dq/put! q :test "item1")
+      (dq/put! q :test "item2")
+      (dq/take! q :test)
+      (let [stats-1 (get (dq/stats q) "test")]
+        (is (= 1 (:in-progress stats-1)))
+        (is (= 2 (:enqueued stats-1))))
+      (dq/take! q :test)
+      (let [stats-2 (get (dq/stats q) "test")]
+        (is (= 2 (:in-progress stats-2)))
+        (is (= 2 (:enqueued stats-2)))))))
+
+(deftest test-in-progress-decrements-on-complete
+  (testing "In-progress decrements when task is marked complete"
+    (clear-tmp-directory)
+    (let [q (dq/queues "/tmp")]
+      (dq/put! q :test "item1")
+      (dq/put! q :test "item2")
+      (let [task1 (dq/take! q :test)
+            task2 (dq/take! q :test)
+            stats-in-progress (get (dq/stats q) "test")]
+        (is (= 2 (:in-progress stats-in-progress)))
+        (dq/complete! task1)
+        (let [stats-1-done (get (dq/stats q) "test")]
+          (is (= 1 (:in-progress stats-1-done)))
+          (is (= 1 (:completed stats-1-done))))
+        (dq/complete! task2)
+        (let [stats-2-done (get (dq/stats q) "test")]
+          (is (zero? (:in-progress stats-2-done)))
+          (is (= 2 (:completed stats-2-done))))))))
+
+(deftest test-in-progress-decrements-on-retry
+  (testing "In-progress decrements when task is marked for retry"
+    (clear-tmp-directory)
+    (let [q (dq/queues "/tmp")]
+      (dq/put! q :test "item1")
+      (let [task (dq/take! q :test)
+            stats-in-progress (get (dq/stats q) "test")]
+        (is (= 1 (:in-progress stats-in-progress)))
+        (is (zero? (:retried stats-in-progress)))
+        (dq/retry! task)
+        (let [stats-after (get (dq/stats q) "test")]
+          (is (zero? (:in-progress stats-after)))
+          (is (= 1 (:retried stats-after))))))))
+
+(deftest test-in-progress-many
+  (testing "In-progress stays positive when processing many tasks"
+    (clear-tmp-directory)
+    (let [q (dq/queues "/tmp")
+          num-items 100]
+      (dotimes [i num-items]
+        (dq/put! q :stress-queue (str "item" i)))
+      (let [task-atom (atom [])]
+        (dotimes [_ num-items]
+          (let [task (dq/take! q :stress-queue)]
+            (swap! task-atom conj task)
+            (when-let [stats (get (dq/stats q) "stress-queue")]
+              (is (>= (:in-progress stats) 0)))))
+        (doseq [i (range (count @task-atom))]
+          (let [task (nth @task-atom i)]
+            (if (even? i)
+              (dq/complete! task)
+              (dq/retry! task))))
+        (when-let [final-stats (get (dq/stats q) "stress-queue")]
+          (is (>= (:in-progress final-stats) 0))
+          (is (= num-items (:enqueued final-stats))))))))

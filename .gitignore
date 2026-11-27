@@ -1,6 +1,7 @@
 .calva/mcp-server/port
 .calva/repl.calva-repl
 .clj-kondo/.cache
+.cljconf/org.clojure/clojure-cli.repl/history
 .cpcache
 .DS_Store
 .idea/

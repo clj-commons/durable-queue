@@ -407,16 +407,14 @@
 (defn- initial-stats [^long count]
   {:enqueued (AtomicLong. count)
    :retried  (AtomicLong. 0)
-   :completed (AtomicLong. 0)})
+   :completed (AtomicLong. 0)
+   :in-progress (AtomicLong. 0)})
 
-(defn- immediate-stats [^LinkedBlockingQueue q {:keys [enqueued retried completed]}]
-  (let [cnt (.size q)
-        completed (.get ^AtomicLong completed)
-        enqueued (.get ^AtomicLong enqueued)]
-    {:enqueued enqueued
-     :retried (.get ^AtomicLong retried)
-     :completed completed
-     :in-progress (- (- enqueued completed) cnt)}))
+(defn- immediate-stats [^LinkedBlockingQueue q {:keys [enqueued retried completed in-progress]}]
+  {:enqueued (.get ^AtomicLong enqueued)
+   :retried (.get ^AtomicLong retried)
+   :completed (.get ^AtomicLong completed)
+   :in-progress (.get ^AtomicLong in-progress)})
 
 ;;;
 
@@ -643,14 +641,18 @@
            (mark-retry! [_ q-name]
              (mark-action!)
              (populate-stats! q-name)
-             (let [^AtomicLong retry-counter (get-in @queue-name->stats [q-name :retried])]
-               (.incrementAndGet retry-counter)))
+             (let [^AtomicLong retry-counter (get-in @queue-name->stats [q-name :retried])
+                   ^AtomicLong in-progress-counter (get-in @queue-name->stats [q-name :in-progress])]
+               (.incrementAndGet retry-counter)
+               (.decrementAndGet in-progress-counter)))
 
            (mark-complete! [_ q-name]
              (mark-action!)
              (populate-stats! q-name)
-             (let [^AtomicLong retry-counter (get-in @queue-name->stats [q-name :completed])]
-               (.incrementAndGet retry-counter)))
+             (let [^AtomicLong completed-counter (get-in @queue-name->stats [q-name :completed])
+                   ^AtomicLong in-progress-counter (get-in @queue-name->stats [q-name :in-progress])]
+               (.incrementAndGet completed-counter)
+               (.decrementAndGet in-progress-counter)))
 
            (stats [_]
              (let [ks (keys @queue-name->stats)]
@@ -686,6 +688,9 @@
                            (unmap s))))
 
                      (status! t :in-progress)
+                     (populate-stats! q-name)
+                     (let [^AtomicLong counter (get-in @queue-name->stats [q-name :in-progress])]
+                       (.incrementAndGet counter))
                      ;; we don't need to fsync here, because in-progress and incomplete
                      ;; are effectively equivalent on restart
 
