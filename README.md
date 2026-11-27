@@ -6,6 +6,15 @@
 
 This library implements a disk-backed task queue, allowing for queues that can survive processes dying, and whose size is bounded by available disk rather than memory.  It is a small, purely-Clojure implementation focused entirely on the in-process use case, meaning that it is both simpler and more easily embedded than network-aware queue implementations such as Kafka and ActiveMQ.
 
+This project now follows the version scheme MAJOR.MINOR.RELEASES where MAJOR 
+and MINOR provide some relative indication of the size of the change, but 
+do not follow semantic versioning. In general, all changes endeavor to be 
+non-breaking (by moving to new names rather than by breaking existing names). 
+RELEASES is an ever-increasing counter of releases since the beginning of this 
+repository.
+
+> Note: every commit to the **master** branch runs CI (GitHub Actions) and successful runs push a MAJOR.MINOR.(RELEASES+1)-SNAPSHOT build to Clojars so the very latest version of `durable-queue` is always available either via that [snapshot on Clojars](https://clojars.org/org.clj-commons/durable-queue) or via a git dependency on the latest SHA.
+
 ### usage
 
 ```clj
