@@ -410,7 +410,7 @@
    :completed (AtomicLong. 0)
    :in-progress (AtomicLong. 0)})
 
-(defn- immediate-stats [^LinkedBlockingQueue q {:keys [enqueued retried completed in-progress]}]
+(defn- immediate-stats [{:keys [enqueued retried completed in-progress]}]
   {:enqueued (.get ^AtomicLong enqueued)
    :retried (.get ^AtomicLong retried)
    :completed (.get ^AtomicLong completed)
@@ -664,7 +664,7 @@
                             :num-active-slabs (->> (get @queue-name->slabs q-name)
                                                    (filter mapped?)
                                                    count)}
-                           (immediate-stats (queue q-name) (get @queue-name->stats q-name))))
+                           (immediate-stats (get @queue-name->stats q-name))))
                         ks))))
 
            (take! [_ q-name timeout timeout-val]

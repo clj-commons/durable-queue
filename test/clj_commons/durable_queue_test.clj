@@ -214,3 +214,37 @@
         (when-let [final-stats (get (dq/stats q) "stress-queue")]
           (is (>= (:in-progress final-stats) 0))
           (is (= num-items (:enqueued final-stats))))))))
+
+(deftest test-in-progress-concurrent
+  (testing "In-progress stays positive under concurrent processing"
+    (clear-tmp-directory)
+    (let [q (dq/queues "/tmp")
+          num-items 100]
+      (dotimes [i num-items]
+        (dq/put! q :stress-queue (str "item" i)))
+      (let [futs1 (atom [])
+            futs2 (atom [])
+            stats-maps (atom [])
+            task-atom (atom [])]
+        (dotimes [i num-items]
+          (swap! futs1 conj
+                 (future
+                   (Thread/sleep (long (rand-int 100)))
+                   (let [task (dq/take! q :stress-queue)]
+                     (swap! task-atom conj task)
+                     (swap! stats-maps conj (get (dq/stats q) "stress_queue"))
+                     (swap! futs2 conj
+                            (future
+                              (Thread/sleep (long (rand-int 100)))
+                              (if (even? i)
+                                (dq/complete! task)
+                                (dq/retry! task))
+                              (swap! stats-maps conj (get (dq/stats q) "stress_queue"))))))))
+        (println "Completing takes...")
+        (doseq [f @futs1] (deref f))
+        (println "...and completing tasks...")
+        (doseq [f @futs2] (deref f))
+        (println "...checking stats...")
+        (doseq [s @stats-maps]
+          (is (>= (:in-progress s) 0))
+          (is (= num-items (:enqueued s))))))))
