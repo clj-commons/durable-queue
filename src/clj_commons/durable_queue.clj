@@ -625,7 +625,7 @@
                (doseq [s (get @queue-name->slabs q-name)]
                  (unmap s)
                  (delete-slab s))
-               (.clear (queue q-name))
+               (.clear ^LinkedBlockingQueue (queue q-name))
                (swap! queue-name->stats dissoc q-name)
                (swap! queue-name->slabs dissoc q-name)
                (swap! queue-name->current-slab dissoc q-name)))
