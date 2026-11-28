@@ -21,4 +21,8 @@
   :jdk17 {}
   :jdk21 {}
   :jdk25 {:jvm-opts ["--enable-native-access=ALL-UNNAMED"]}
+
+  ;; to enable logging while developing/testing:
+  :log {:extra-deps {com.github.seancorfield/logging4j2 {:mvn/version "1.0.10"}}}
+
   :neil {:project {:version "0.3.7"}}}}
