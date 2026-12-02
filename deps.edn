@@ -25,4 +25,4 @@
   ;; to enable logging while developing/testing:
   :log {:extra-deps {com.github.seancorfield/logging4j2 {:mvn/version "1.0.10"}}}
 
-  :neil {:project {:version "0.3.7"}}}}
+  :neil {:project {:version "0.3.8"}}}}
