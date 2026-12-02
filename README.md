@@ -20,7 +20,7 @@ repository.
 ### usage
 
 ```clj
-[org.clj-commons/durable-queue "0.2.0"]
+[org.clj-commons/durable-queue "0.3.8"]
 ```
 
 To interact with queues, first create a `queues` object by specifying a directory in the filesystem and an options map:

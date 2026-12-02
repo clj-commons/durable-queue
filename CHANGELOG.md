@@ -1,6 +1,7 @@
 ## CHANGES
 
-v0.3.8 in progress
+v0.3.8 -- 2026-12-02
+* Update Nippy to 3.10.0 to address security issues.
 * Address [#32](https://github.com/clj-commons/durable-queue/issues/32) by modernizing the Babashka/build setup, and switching to MAJOR.MINOR.RELEASES going forward.
 * Address [#12](https://github.com/clj-commons/durable-queue/issues/12) by tracking in-progress instead of computing it.
 * Update dev/test deps.

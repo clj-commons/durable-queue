@@ -1,6 +1,6 @@
 {:paths ["src"]
  :deps {org.clojure/clojure {:mvn/version "1.10.3"}
-        com.taoensso/nippy {:mvn/version "3.9.0"}
+        com.taoensso/nippy {:mvn/version "3.10.0"}
         org.clj-commons/primitive-math {:mvn/version "1.0.1"}
         org.clj-commons/byte-streams {:mvn/version "0.3.4"}}
 
